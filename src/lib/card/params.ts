@@ -65,11 +65,13 @@ const ParamsSchema = z.object({
   border_radius: intRange(0, 32).optional(),
   hide_border: boolParam.optional(),
   locale: z.enum(['en', 'ja']).optional(),
+  public_langs_only: boolParam.optional(),
 });
 
 export interface ValidatedParams {
   readonly overrides: ThemeOverrides;
   readonly locale: Locale;
+  readonly publicLangsOnly: boolean;
 }
 
 const VALID_KEYS = new Set([
@@ -82,6 +84,7 @@ const VALID_KEYS = new Set([
   'border_radius',
   'hide_border',
   'locale',
+  'public_langs_only',
 ]);
 
 /**
@@ -118,5 +121,6 @@ export function parseParams(searchParams: URLSearchParams): ValidatedParams {
   return {
     overrides,
     locale: data.locale ?? DEFAULT_LOCALE,
+    publicLangsOnly: data.public_langs_only ?? false,
   };
 }

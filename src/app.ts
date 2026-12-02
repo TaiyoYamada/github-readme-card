@@ -47,7 +47,7 @@ app.get('/api/stats', async (c) => {
   const theme = resolveTheme(params.overrides);
 
   try {
-    const stats = await fetchStats();
+    const stats = await fetchStats({ publicLangsOnly: params.publicLangsOnly });
     const svg = render({ stats, theme, locale: params.locale });
     return svgResponse(svg, SUCCESS_CACHE);
   } catch (err) {

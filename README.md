@@ -73,6 +73,7 @@ Query parameters (all optional; invalid values are silently dropped):
 | `border_radius` | int 0–32         |                                                                                      |
 | `hide_border`   | `true` \| `false`|                                                                                      |
 | `locale`        | `en` \| `ja`     |                                                                                      |
+| `public_langs_only` | `true` \| `false` | Count language % from public repos only. Default `false` (private repos included) |
 
 Example:
 

@@ -17,6 +17,7 @@ const repo = (
 ): RepoNodeData => ({
   name,
   isArchived: archived,
+  isPrivate: false,
   languages: {
     edges: langs.map(([n, size, color]) => ({
       size,

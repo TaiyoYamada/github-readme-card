@@ -11,6 +11,7 @@ describe('UserQueryResponse', () => {
             {
               name: 'repo',
               isArchived: false,
+              isPrivate: false,
               languages: {
                 edges: [{ size: 100, node: { name: 'TypeScript', color: '#3178c6' } }],
               },
@@ -51,6 +52,7 @@ describe('UserQueryResponse', () => {
               {
                 name: 'r',
                 isArchived: false,
+                isPrivate: false,
                 languages: { edges: [{ size: 1, node: { name: 'L', color: null } }] },
               },
             ],
@@ -78,6 +80,7 @@ describe('UserQueryResponse', () => {
               {
                 name: 'r',
                 isArchived: false,
+                isPrivate: false,
                 languages: { edges: [{ size: 1, node: { name: '', color: null } }] },
               },
             ],

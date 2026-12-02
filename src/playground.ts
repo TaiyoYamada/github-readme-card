@@ -193,6 +193,11 @@ export const playgroundHtml = /* html */ `<!DOCTYPE html>
       <input type="checkbox" id="hideBorder">
       <label for="hideBorder">hide_border</label>
     </div>
+
+    <div class="check-row">
+      <input type="checkbox" id="publicLangsOnly">
+      <label for="publicLangsOnly">public_langs_only</label>
+    </div>
   </div>
 
   <div class="url-box">
@@ -214,6 +219,7 @@ export const playgroundHtml = /* html */ `<!DOCTYPE html>
   const radius = $('radius');
   const radiusLabel = $('radiusLabel');
   const hideBorder = $('hideBorder');
+  const publicLangsOnly = $('publicLangsOnly');
   const colorRows = document.querySelectorAll('.color-row');
 
   function build() {
@@ -231,6 +237,7 @@ export const playgroundHtml = /* html */ `<!DOCTYPE html>
     });
     if (radius.value !== '16') params.set('border_radius', radius.value);
     if (hideBorder.checked) params.set('hide_border', 'true');
+    if (publicLangsOnly.checked) params.set('public_langs_only', 'true');
     if (localeSel.value) params.set('locale', localeSel.value);
     const qs = params.toString();
     const path = '/api/stats' + (qs ? '?' + qs : '');

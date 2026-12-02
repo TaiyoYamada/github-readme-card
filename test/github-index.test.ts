@@ -52,6 +52,7 @@ const userOk = () =>
             {
               name: 'repo-a',
               isArchived: false,
+              isPrivate: false,
               languages: {
                 edges: [
                   { size: 1000, node: { name: 'TypeScript', color: '#3178c6' } },
@@ -62,6 +63,7 @@ const userOk = () =>
             {
               name: 'repo-b',
               isArchived: false,
+              isPrivate: false,
               languages: {
                 edges: [{ size: 200, node: { name: 'TypeScript', color: '#3178c6' } }],
               },
@@ -113,7 +115,7 @@ describe('fetchStats', () => {
       'query Counts': countsOk,
     });
 
-    const stats = await fetchStats();
+    const stats = await fetchStats({ publicLangsOnly: false });
     expect(stats.username).toBe('octocat');
     expect(stats.totalCommits).toBe(130); // 100 public + 30 restricted
     expect(stats.totalPRs).toBe(50);
@@ -126,19 +128,72 @@ describe('fetchStats', () => {
     expect(stats.languages[0]?.bytes).toBe(1200);
   });
 
+  describe('publicLangsOnly', () => {
+    const userWithPrivateRepo = () =>
+      jsonResponse({
+        data: {
+          user: {
+            createdAt: recentJoinDate,
+            repositories: {
+              nodes: [
+                {
+                  name: 'public-repo',
+                  isArchived: false,
+                  isPrivate: false,
+                  languages: {
+                    edges: [{ size: 1000, node: { name: 'TypeScript', color: '#3178c6' } }],
+                  },
+                },
+                {
+                  name: 'private-repo',
+                  isArchived: false,
+                  isPrivate: true,
+                  languages: {
+                    edges: [{ size: 500, node: { name: 'Swift', color: '#F05138' } }],
+                  },
+                },
+              ],
+            },
+          },
+        },
+      });
+
+    beforeEach(() => {
+      routeFetchByQuery({
+        'query UserStats': userWithPrivateRepo,
+        'query Contributions': contributionsOk,
+        'query Counts': countsOk,
+      });
+    });
+
+    it('drops languages that only appear in private repos when true', async () => {
+      const stats = await fetchStats({ publicLangsOnly: true });
+      expect(stats.languages.map((l) => l.name)).toEqual(['TypeScript']);
+      // Commits still include private contributions.
+      expect(stats.totalCommits).toBe(130);
+    });
+
+    it('keeps private repo languages when false', async () => {
+      const stats = await fetchStats({ publicLangsOnly: false });
+      expect(stats.languages.map((l) => l.name)).toEqual(['TypeScript', 'Swift']);
+    });
+  });
+
   it('throws when the user query returns errors', async () => {
     routeFetchByQuery({
       'query UserStats': () =>
         jsonResponse({ data: { user: null }, errors: [{ message: 'rate limited' }] }),
     });
-    await expect(fetchStats()).rejects.toThrowError(/user query returned errors/);
+    await expect(fetchStats({ publicLangsOnly: false })).rejects.toThrowError(
+      /user query returned errors/,
+    );
   });
 
   it('throws when the user is not found (null)', async () => {
     routeFetchByQuery({
       'query UserStats': () => jsonResponse({ data: { user: null } }),
     });
-    await expect(fetchStats()).rejects.toThrowError(/user not found/);
+    await expect(fetchStats({ publicLangsOnly: false })).rejects.toThrowError(/user not found/);
   });
 
   it('throws when the user query schema does not match', async () => {
@@ -146,7 +201,7 @@ describe('fetchStats', () => {
       'query UserStats': () =>
         jsonResponse({ data: { user: { createdAt: 'x' /* repositories missing */ } } }),
     });
-    await expect(fetchStats()).rejects.toThrowError(/schema mismatch/);
+    await expect(fetchStats({ publicLangsOnly: false })).rejects.toThrowError(/schema mismatch/);
   });
 
   it('throws when createdAt is unparseable', async () => {
@@ -161,7 +216,7 @@ describe('fetchStats', () => {
           },
         }),
     });
-    await expect(fetchStats()).rejects.toThrowError(/invalid createdAt/);
+    await expect(fetchStats({ publicLangsOnly: false })).rejects.toThrowError(/invalid createdAt/);
   });
 
   it('throws when contributions returns errors', async () => {
@@ -182,7 +237,9 @@ describe('fetchStats', () => {
         }),
       'query Counts': countsOk,
     });
-    await expect(fetchStats()).rejects.toThrowError(/contributions query returned errors/);
+    await expect(fetchStats({ publicLangsOnly: false })).rejects.toThrowError(
+      /contributions query returned errors/,
+    );
   });
 
   it('throws when counts returns errors', async () => {
@@ -195,6 +252,8 @@ describe('fetchStats', () => {
           errors: [{ message: 'forbidden' }],
         }),
     });
-    await expect(fetchStats()).rejects.toThrowError(/counts query returned errors/);
+    await expect(fetchStats({ publicLangsOnly: false })).rejects.toThrowError(
+      /counts query returned errors/,
+    );
   });
 });

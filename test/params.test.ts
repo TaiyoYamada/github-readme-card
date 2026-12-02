@@ -52,6 +52,13 @@ describe('parseParams', () => {
     expect(p('hide_border=yes').overrides.hideBorder).toBeUndefined();
   });
 
+  it('reads public_langs_only, defaulting to false', () => {
+    expect(p('public_langs_only=true').publicLangsOnly).toBe(true);
+    expect(p('public_langs_only=false').publicLangsOnly).toBe(false);
+    expect(p('public_langs_only=yes').publicLangsOnly).toBe(false);
+    expect(p('').publicLangsOnly).toBe(false);
+  });
+
   it('selects locale en or ja', () => {
     expect(p('locale=ja').locale).toBe('ja');
     expect(p('locale=fr').locale).toBe('en');

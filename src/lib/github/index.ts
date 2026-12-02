@@ -20,7 +20,7 @@ import { graphql } from './client.js';
 import { CONTRIBUTIONS_QUERY, COUNTS_QUERY, USER_QUERY } from './queries.js';
 import { ContributionsResponse, CountsResponse, UserQueryResponse } from './schemas.js';
 
-export async function fetchStats(): Promise<Stats> {
+export async function fetchStats(options: { publicLangsOnly: boolean }): Promise<Stats> {
   const { githubUsername } = getEnv();
 
   const userJson = await timed('github.user', () =>
@@ -93,7 +93,8 @@ export async function fetchStats(): Promise<Stats> {
   ]);
 
   const commits = sumCommits(buckets);
-  const languages = aggregateLanguages(repos);
+  const languageRepos = options.publicLangsOnly ? repos.filter((repo) => !repo.isPrivate) : repos;
+  const languages = aggregateLanguages(languageRepos);
   const days = mergeDays(buckets);
 
   // Start the heatmap on the Sunday 25 weeks before the last day, so it

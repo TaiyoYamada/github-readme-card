@@ -28,6 +28,7 @@ const ContributionDay = z.object({
 const RepoNode = z.object({
   name: z.string(),
   isArchived: z.boolean(),
+  isPrivate: z.boolean(),
   languages: z.object({
     edges: z.array(LanguageEdge),
   }),

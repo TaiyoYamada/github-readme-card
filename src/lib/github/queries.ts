@@ -16,6 +16,7 @@ export const USER_QUERY = /* GraphQL */ `
         nodes {
           name
           isArchived
+          isPrivate
           languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
             edges {
               size
