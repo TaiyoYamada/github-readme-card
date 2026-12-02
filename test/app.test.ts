@@ -18,7 +18,12 @@ const fixtureStats: Stats = {
   totalCommits: 1234,
   totalPRs: 84,
   totalIssues: 32,
-  totalStars: 147,
+  currentStreak: 23,
+  recentDays: [
+    { date: '2026-11-29', count: 0, level: 'NONE' },
+    { date: '2026-11-30', count: 2, level: 'FIRST_QUARTILE' },
+    { date: '2026-12-01', count: 9, level: 'FOURTH_QUARTILE' },
+  ],
   languages: [
     { name: 'TypeScript', bytes: 100000, color: '#3178c6' },
     { name: 'Go', bytes: 50000, color: '#00ADD8' },

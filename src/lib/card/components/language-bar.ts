@@ -93,7 +93,8 @@ export function languageBar(
       return rect;
     })
     .join('');
-  const segGroup = `<g clip-path="url(#${clipId})">${segs}</g>`;
+  // The animated group sits inside the clip so the rounded clip stays fixed while the bar grows.
+  const segGroup = `<g clip-path="url(#${clipId})"><g class="lang-bar">${segs}</g></g>`;
 
   // Legend: dot + name + % per segment, evenly spaced. Limited to first 4
   // visible segments (including Other) so the row never wraps.

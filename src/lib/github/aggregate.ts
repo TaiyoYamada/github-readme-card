@@ -3,12 +3,17 @@
  * isolation. They turn raw GraphQL response data into domain values.
  */
 
-import type { LanguageStat } from '../domain/stats.js';
-import type { RepoNodeData } from './schemas.js';
+import type { ContributionDay, LanguageStat } from '../domain/stats.js';
+import type { ContributionDayData, RepoNodeData } from './schemas.js';
 
 export interface ContributionsBucket {
   readonly totalCommitContributions: number;
   readonly restrictedContributionsCount: number;
+  readonly contributionCalendar: {
+    readonly weeks: ReadonlyArray<{
+      readonly contributionDays: ReadonlyArray<ContributionDayData>;
+    }>;
+  };
 }
 
 /**
@@ -23,10 +28,44 @@ export function sumCommits(buckets: ReadonlyArray<ContributionsBucket>): number 
   return commits;
 }
 
-export function sumStars(repos: ReadonlyArray<RepoNodeData>): number {
-  let total = 0;
-  for (const repo of repos) total += repo.stargazerCount;
-  return total;
+/**
+ * Flatten every bucket's calendar into one list sorted by date. A day on
+ * the boundary between two year windows can appear in both; keep the
+ * larger count.
+ */
+export function mergeDays(buckets: ReadonlyArray<ContributionsBucket>): ContributionDay[] {
+  const byDate = new Map<string, ContributionDay>();
+  for (const b of buckets) {
+    for (const week of b.contributionCalendar.weeks) {
+      for (const d of week.contributionDays) {
+        const existing = byDate.get(d.date);
+        if (!existing || d.contributionCount > existing.count) {
+          byDate.set(d.date, {
+            date: d.date,
+            count: d.contributionCount,
+            level: d.contributionLevel,
+          });
+        }
+      }
+    }
+  }
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/**
+ * Consecutive days with at least one contribution, counted back from the
+ * last day. If the last day is still 0 we start from the day before, so a
+ * timezone offset at the date boundary doesn't make the streak look broken.
+ */
+export function currentStreak(days: ReadonlyArray<ContributionDay>): number {
+  let i = days.length - 1;
+  if (days[i]?.count === 0) i -= 1;
+  let streak = 0;
+  while (i >= 0 && (days[i]?.count ?? 0) > 0) {
+    streak += 1;
+    i -= 1;
+  }
+  return streak;
 }
 
 /**

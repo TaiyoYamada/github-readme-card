@@ -1,5 +1,6 @@
 /**
- * Four metric tiles in a single row: number on top, uppercase label below.
+ * Four metric tiles in a single row within the left column: number on top,
+ * label below.
  * A thin accent rule prefixes the row to anchor it visually.
  */
 
@@ -18,8 +19,8 @@ const NUMBER_BASELINE = 96;
 const LABEL_BASELINE = 116;
 
 export function metricGrid(theme: ResolvedTheme, metrics: ReadonlyArray<Metric>): string {
-  const innerWidth = CARD.width - CARD.padding.x * 2;
-  const tileWidth = innerWidth / metrics.length;
+  const columnWidth = CARD.leftColumnRight - CARD.padding.x;
+  const tileWidth = columnWidth / metrics.length;
 
   // Accent rule above the first tile to anchor the row.
   const ruleY = 70;
@@ -50,7 +51,7 @@ export function metricGrid(theme: ResolvedTheme, metrics: ReadonlyArray<Metric>)
         letterSpacing: 1.2,
         opacity: 0.6,
       });
-      return number + label;
+      return `<g class="metric" style="animation-delay:${idx * 80}ms">${number}${label}</g>`;
     })
     .join('');
 

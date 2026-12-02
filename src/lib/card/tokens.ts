@@ -7,6 +7,8 @@ export const CARD = {
   width: 800,
   height: 200,
   padding: { x: 36, y: 28 },
+  /** Right edge of the left column (title + metrics); the heatmap sits to the right. */
+  leftColumnRight: 430,
 } as const;
 
 export const TYPO = {
@@ -34,4 +36,14 @@ export const LANGUAGE_DISPLAY = {
   legendDot: 7,
   /** Minimum visible % for a language to keep its own segment; smaller goes into Other. */
   minPercent: 1.5,
+} as const;
+
+export const HEATMAP = {
+  weeks: 26,
+  cell: 10,
+  gap: 2,
+  radius: 2,
+  /** Right edge of the last column, aligned with the card's right padding. */
+  right: 764,
+  top: 30,
 } as const;

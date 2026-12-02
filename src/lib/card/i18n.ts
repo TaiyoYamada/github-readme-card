@@ -11,7 +11,7 @@ export interface Strings {
   readonly commits: string;
   readonly prs: string;
   readonly issues: string;
-  readonly stars: string;
+  readonly streak: string;
   readonly other: string;
   readonly errorTitle: string;
   readonly errorBody: string;
@@ -20,9 +20,9 @@ export interface Strings {
 const TABLE: Record<Locale, Strings> = {
   en: {
     commits: 'Commits',
-    prs: 'Pull Requests',
+    prs: 'PRs',
     issues: 'Issues',
-    stars: 'Stars',
+    streak: 'Day Streak',
     other: 'Other',
     errorTitle: 'GITHUB · ACTIVITY',
     errorBody: 'Stats temporarily unavailable',
@@ -31,7 +31,7 @@ const TABLE: Record<Locale, Strings> = {
     commits: 'コミット',
     prs: 'プルリクエスト',
     issues: 'イシュー',
-    stars: 'スター',
+    streak: '連続日数',
     other: 'その他',
     errorTitle: 'GITHUB · アクティビティ',
     errorBody: '統計を取得できませんでした',

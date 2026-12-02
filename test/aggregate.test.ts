@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { aggregateLanguages, sumCommits, sumStars, yearWindows } from '@/lib/github/aggregate';
+import type { ContributionDay } from '@/lib/domain/stats';
+import {
+  aggregateLanguages,
+  type ContributionsBucket,
+  currentStreak,
+  mergeDays,
+  sumCommits,
+  yearWindows,
+} from '@/lib/github/aggregate';
 import type { RepoNodeData } from '@/lib/github/schemas';
 
 const repo = (
   name: string,
-  stars: number,
   archived: boolean,
   langs: Array<[string, number, string | null]>,
 ): RepoNodeData => ({
   name,
-  stargazerCount: stars,
   isArchived: archived,
   languages: {
     edges: langs.map(([n, size, color]) => ({
@@ -19,12 +25,29 @@ const repo = (
   },
 });
 
+const bucket = (
+  commits: number,
+  restricted: number,
+  days: Array<[string, number]>,
+): ContributionsBucket => ({
+  totalCommitContributions: commits,
+  restrictedContributionsCount: restricted,
+  contributionCalendar: {
+    weeks: [
+      {
+        contributionDays: days.map(([date, count]) => ({
+          date,
+          contributionCount: count,
+          contributionLevel: count > 0 ? 'FIRST_QUARTILE' : 'NONE',
+        })),
+      },
+    ],
+  },
+});
+
 describe('sumCommits', () => {
   it('adds restricted (private) commits to the public commit count', () => {
-    const total = sumCommits([
-      { totalCommitContributions: 100, restrictedContributionsCount: 30 },
-      { totalCommitContributions: 50, restrictedContributionsCount: 20 },
-    ]);
+    const total = sumCommits([bucket(100, 30, []), bucket(50, 20, [])]);
     expect(total).toBe(200);
   });
 
@@ -33,22 +56,57 @@ describe('sumCommits', () => {
   });
 });
 
-describe('sumStars', () => {
-  it('sums star counts across repos', () => {
-    expect(
-      sumStars([repo('a', 12, false, []), repo('b', 0, true, []), repo('c', 5, false, [])]),
-    ).toBe(17);
+describe('mergeDays', () => {
+  it('dedupes boundary days by keeping the larger count and sorts by date', () => {
+    const days = mergeDays([
+      bucket(0, 0, [
+        ['2026-01-02', 1],
+        ['2026-01-03', 2],
+      ]),
+      bucket(0, 0, [
+        ['2026-01-03', 5],
+        ['2026-01-04', 0],
+      ]),
+      bucket(0, 0, [['2026-01-01', 3]]),
+    ]);
+    expect(days.map((d) => [d.date, d.count])).toEqual([
+      ['2026-01-01', 3],
+      ['2026-01-02', 1],
+      ['2026-01-03', 5],
+      ['2026-01-04', 0],
+    ]);
+  });
+});
+
+describe('currentStreak', () => {
+  const days = (counts: number[]): ContributionDay[] =>
+    counts.map((count, i) => ({
+      date: `2026-01-${String(i + 1).padStart(2, '0')}`,
+      count,
+      level: count > 0 ? 'FIRST_QUARTILE' : 'NONE',
+    }));
+
+  it('counts back from today when today has contributions', () => {
+    expect(currentStreak(days([1, 0, 2, 3, 4]))).toBe(3);
+  });
+
+  it('counts back from yesterday when today is still 0', () => {
+    expect(currentStreak(days([0, 1, 1, 0]))).toBe(2);
+  });
+
+  it('is 0 when both today and yesterday are 0', () => {
+    expect(currentStreak(days([5, 0, 0]))).toBe(0);
   });
 });
 
 describe('aggregateLanguages', () => {
   it('combines bytes for the same language across repos and sorts by bytes desc', () => {
     const result = aggregateLanguages([
-      repo('a', 0, false, [
+      repo('a', false, [
         ['TypeScript', 1000, '#3178c6'],
         ['Go', 500, '#00ADD8'],
       ]),
-      repo('b', 0, false, [
+      repo('b', false, [
         ['TypeScript', 200, '#3178c6'],
         ['Python', 800, '#3572A5'],
       ]),
@@ -60,14 +118,14 @@ describe('aggregateLanguages', () => {
   });
 
   it('preserves null colors when no repo carries one', () => {
-    const result = aggregateLanguages([repo('a', 0, false, [['Rare', 100, null]])]);
+    const result = aggregateLanguages([repo('a', false, [['Rare', 100, null]])]);
     expect(result[0]?.color).toBeNull();
   });
 
   it('fills in a color from any repo that provides one', () => {
     const result = aggregateLanguages([
-      repo('a', 0, false, [['Lang', 100, null]]),
-      repo('b', 0, false, [['Lang', 50, '#abcdef']]),
+      repo('a', false, [['Lang', 100, null]]),
+      repo('b', false, [['Lang', 50, '#abcdef']]),
     ]);
     expect(result[0]?.color).toBe('#abcdef');
   });

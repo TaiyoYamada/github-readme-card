@@ -13,9 +13,20 @@ const LanguageEdge = z.object({
   }),
 });
 
+const ContributionDay = z.object({
+  date: z.string().min(1),
+  contributionCount: z.number().int().nonnegative(),
+  contributionLevel: z.enum([
+    'NONE',
+    'FIRST_QUARTILE',
+    'SECOND_QUARTILE',
+    'THIRD_QUARTILE',
+    'FOURTH_QUARTILE',
+  ]),
+});
+
 const RepoNode = z.object({
   name: z.string(),
-  stargazerCount: z.number().int().nonnegative(),
   isArchived: z.boolean(),
   languages: z.object({
     edges: z.array(LanguageEdge),
@@ -43,6 +54,9 @@ export const ContributionsResponse = z.object({
         contributionsCollection: z.object({
           totalCommitContributions: z.number().int().nonnegative(),
           restrictedContributionsCount: z.number().int().nonnegative(),
+          contributionCalendar: z.object({
+            weeks: z.array(z.object({ contributionDays: z.array(ContributionDay) })),
+          }),
         }),
       })
       .nullable(),
@@ -59,3 +73,4 @@ export const CountsResponse = z.object({
 });
 
 export type RepoNodeData = z.infer<typeof RepoNode>;
+export type ContributionDayData = z.infer<typeof ContributionDay>;

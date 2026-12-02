@@ -99,7 +99,7 @@ src/
     domain/                 Stats / errors / brand types — no I/O, no SVG
     github/                 GraphQL client + queries + aggregation
     card/                   SVG renderer
-      components/           background, title, metric-grid, language-bar, primitives
+      components/           background, title, metric-grid, heatmap, language-bar, primitives
       themes.ts             Theme presets + override resolution
       params.ts             Query-param parsing (lenient)
       i18n.ts               en / ja string table

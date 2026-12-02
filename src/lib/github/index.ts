@@ -11,8 +11,9 @@ import { log, timed } from '../log.js';
 import {
   aggregateLanguages,
   type ContributionsBucket,
+  currentStreak,
+  mergeDays,
   sumCommits,
-  sumStars,
   yearWindows,
 } from './aggregate.js';
 import { graphql } from './client.js';
@@ -92,15 +93,24 @@ export async function fetchStats(): Promise<Stats> {
   ]);
 
   const commits = sumCommits(buckets);
-  const stars = sumStars(repos);
   const languages = aggregateLanguages(repos);
+  const days = mergeDays(buckets);
+
+  // Start the heatmap on the Sunday 25 weeks before the last day, so it
+  // shows 26 columns like GitHub's own graph.
+  const lastDay = new Date(`${days.at(-1)?.date}T00:00:00Z`);
+  const heatmapStart = new Date(lastDay);
+  heatmapStart.setUTCDate(lastDay.getUTCDate() - lastDay.getUTCDay() - 25 * 7);
+  const heatmapStartDate = heatmapStart.toISOString().slice(0, 10);
+  const recentDays = days.filter((d) => d.date >= heatmapStartDate);
 
   return {
     username: githubUsername,
     totalCommits: commits,
     totalPRs: counts.prs.issueCount,
     totalIssues: counts.issues.issueCount,
-    totalStars: stars,
+    currentStreak: currentStreak(days),
+    recentDays,
     languages,
   };
 }

@@ -4,35 +4,19 @@
  * so the eye lands on the handle first.
  */
 
+import { escapeXml } from '../escape.js';
 import type { ResolvedTheme } from '../themes.js';
 import { CARD, TYPO } from '../tokens.js';
-import { svgText } from './primitives.js';
 
 export function title(theme: ResolvedTheme, username: string): string {
   const baseline = 44;
 
-  const handle = svgText(username, {
-    x: CARD.padding.x,
-    y: baseline,
-    fill: theme.title,
-    fontSize: TYPO.languageName,
-    fontFamily: TYPO.fontFamily,
-    fontWeight: 600,
-    letterSpacing: -0.2,
-  });
-
-  // Estimate handle width to place the suffix without overlap.
-  const estHandleWidth = username.length * (TYPO.languageName * 0.58);
-  const suffix = svgText("'s stats", {
-    x: CARD.padding.x + estHandleWidth + 4,
-    y: baseline,
-    fill: theme.text,
-    fontSize: TYPO.languageName,
-    fontFamily: TYPO.fontFamily,
-    fontWeight: 500,
-    letterSpacing: -0.2,
-    opacity: 0.7,
-  });
-
-  return handle + suffix;
+  // Two tspans in one <text> so the suffix follows the handle's real width.
+  // fill-opacity rather than opacity: tspan doesn't take opacity in SVG 1.1.
+  return [
+    `<text x="${CARD.padding.x}" y="${baseline}" font-size="${TYPO.languageName}" font-family="${escapeXml(TYPO.fontFamily)}" letter-spacing="-0.2">`,
+    `<tspan fill="${escapeXml(theme.title)}" font-weight="600">${escapeXml(username)}</tspan>`,
+    `<tspan fill="${escapeXml(theme.text)}" font-weight="500" fill-opacity="0.7">'s stats</tspan>`,
+    `</text>`,
+  ].join('');
 }

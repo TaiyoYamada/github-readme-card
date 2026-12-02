@@ -62,7 +62,7 @@ export function backgroundLayers(theme: ResolvedTheme): string {
     // Dot grid overlay
     `<rect x="0" y="0" width="${CARD.width}" height="${CARD.height}" rx="${r}" ry="${r}" fill="url(#${DOTS_ID})" />`,
     // Top-right accent glow
-    `<rect x="0" y="0" width="${CARD.width}" height="${CARD.height}" rx="${r}" ry="${r}" fill="url(#${GLOW_ID})" />`,
+    `<rect x="0" y="0" width="${CARD.width}" height="${CARD.height}" rx="${r}" ry="${r}" fill="url(#${GLOW_ID})" class="glow" />`,
     // Border
     borderRect,
   ].join('');

@@ -10,7 +10,6 @@ describe('UserQueryResponse', () => {
           nodes: [
             {
               name: 'repo',
-              stargazerCount: 5,
               isArchived: false,
               languages: {
                 edges: [{ size: 100, node: { name: 'TypeScript', color: '#3178c6' } }],
@@ -51,7 +50,6 @@ describe('UserQueryResponse', () => {
             nodes: [
               {
                 name: 'r',
-                stargazerCount: 0,
                 isArchived: false,
                 languages: { edges: [{ size: 1, node: { name: 'L', color: null } }] },
               },
@@ -61,27 +59,6 @@ describe('UserQueryResponse', () => {
       },
     });
     expect(r.success).toBe(true);
-  });
-
-  it('rejects a negative stargazer count', () => {
-    const r = UserQueryResponse.safeParse({
-      data: {
-        user: {
-          createdAt: '2020-01-01T00:00:00Z',
-          repositories: {
-            nodes: [
-              {
-                name: 'r',
-                stargazerCount: -1,
-                isArchived: false,
-                languages: { edges: [] },
-              },
-            ],
-          },
-        },
-      },
-    });
-    expect(r.success).toBe(false);
   });
 
   it('rejects when createdAt is missing', () => {
@@ -100,7 +77,6 @@ describe('UserQueryResponse', () => {
             nodes: [
               {
                 name: 'r',
-                stargazerCount: 0,
                 isArchived: false,
                 languages: { edges: [{ size: 1, node: { name: '', color: null } }] },
               },
@@ -121,11 +97,48 @@ describe('ContributionsResponse', () => {
           contributionsCollection: {
             totalCommitContributions: 100,
             restrictedContributionsCount: 30,
+            contributionCalendar: {
+              weeks: [
+                {
+                  contributionDays: [
+                    { date: '2026-01-04', contributionCount: 0, contributionLevel: 'NONE' },
+                    {
+                      date: '2026-01-05',
+                      contributionCount: 3,
+                      contributionLevel: 'FIRST_QUARTILE',
+                    },
+                  ],
+                },
+              ],
+            },
           },
         },
       },
     });
     expect(r.success).toBe(true);
+  });
+
+  it('rejects an unknown contribution level', () => {
+    const r = ContributionsResponse.safeParse({
+      data: {
+        user: {
+          contributionsCollection: {
+            totalCommitContributions: 0,
+            restrictedContributionsCount: 0,
+            contributionCalendar: {
+              weeks: [
+                {
+                  contributionDays: [
+                    { date: '2026-01-04', contributionCount: 1, contributionLevel: 'HIGH' },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    });
+    expect(r.success).toBe(false);
   });
 
   it('accepts a null user', () => {
@@ -140,6 +153,7 @@ describe('ContributionsResponse', () => {
           contributionsCollection: {
             totalCommitContributions: -1,
             restrictedContributionsCount: 0,
+            contributionCalendar: { weeks: [] },
           },
         },
       },

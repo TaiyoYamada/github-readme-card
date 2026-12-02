@@ -15,7 +15,6 @@ export const USER_QUERY = /* GraphQL */ `
       ) {
         nodes {
           name
-          stargazerCount
           isArchived
           languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
             edges {
@@ -38,6 +37,15 @@ export const CONTRIBUTIONS_QUERY = /* GraphQL */ `
       contributionsCollection(from: $from, to: $to) {
         totalCommitContributions
         restrictedContributionsCount
+        contributionCalendar {
+          weeks {
+            contributionDays {
+              date
+              contributionCount
+              contributionLevel
+            }
+          }
+        }
       }
     }
   }

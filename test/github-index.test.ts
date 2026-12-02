@@ -51,7 +51,6 @@ const userOk = () =>
           nodes: [
             {
               name: 'repo-a',
-              stargazerCount: 12,
               isArchived: false,
               languages: {
                 edges: [
@@ -62,7 +61,6 @@ const userOk = () =>
             },
             {
               name: 'repo-b',
-              stargazerCount: 5,
               isArchived: false,
               languages: {
                 edges: [{ size: 200, node: { name: 'TypeScript', color: '#3178c6' } }],
@@ -74,6 +72,23 @@ const userOk = () =>
     },
   });
 
+// Ends on Tuesday 2026-12-01 so the heatmap should start on Sunday 2026-06-07.
+const calendarDays = (() => {
+  const days = [];
+  const end = new Date('2026-12-01T00:00:00Z');
+  for (let i = 199; i >= 0; i--) {
+    const d = new Date(end.getTime() - i * 24 * 60 * 60 * 1000);
+    // Last 4 days have contributions, the one before doesn't.
+    const count = i < 4 ? 2 : i === 4 ? 0 : 1;
+    days.push({
+      date: d.toISOString().slice(0, 10),
+      contributionCount: count,
+      contributionLevel: count > 0 ? 'FIRST_QUARTILE' : 'NONE',
+    });
+  }
+  return days;
+})();
+
 const contributionsOk = () =>
   jsonResponse({
     data: {
@@ -81,6 +96,7 @@ const contributionsOk = () =>
         contributionsCollection: {
           totalCommitContributions: 100,
           restrictedContributionsCount: 30,
+          contributionCalendar: { weeks: [{ contributionDays: calendarDays }] },
         },
       },
     },
@@ -102,7 +118,10 @@ describe('fetchStats', () => {
     expect(stats.totalCommits).toBe(130); // 100 public + 30 restricted
     expect(stats.totalPRs).toBe(50);
     expect(stats.totalIssues).toBe(20);
-    expect(stats.totalStars).toBe(17); // 12 + 5
+    expect(stats.currentStreak).toBe(4);
+    expect(stats.recentDays[0]?.date).toBe('2026-06-07');
+    expect(stats.recentDays.at(-1)?.date).toBe('2026-12-01');
+    expect(stats.recentDays.length).toBe(25 * 7 + 3);
     expect(stats.languages[0]?.name).toBe('TypeScript');
     expect(stats.languages[0]?.bytes).toBe(1200);
   });
@@ -155,6 +174,7 @@ describe('fetchStats', () => {
               contributionsCollection: {
                 totalCommitContributions: 0,
                 restrictedContributionsCount: 0,
+                contributionCalendar: { weeks: [] },
               },
             },
           },
