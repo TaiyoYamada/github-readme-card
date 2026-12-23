@@ -87,7 +87,49 @@ describe('render', () => {
   it('includes the animation style with a reduced-motion fallback', () => {
     const svg = render({ stats: baseStats, theme: resolveTheme(), locale: 'en' });
     expect(svg).toContain('<style>');
-    expect(svg).toContain('prefers-reduced-motion');
+    expect(svg).toContain('@media (prefers-reduced-motion:no-preference)');
+    expect(svg).toContain('class="branch"');
+    expect(svg).toContain('class="lang-bar"');
+    expect(svg).toContain('class="glow"');
+    expect(svg).not.toContain('<script');
+  });
+
+  it('counts up to the actual values and leaves zero static', () => {
+    const stats = { ...baseStats, totalPRs: 0, totalIssues: 0, currentStreak: 3 };
+    const svg = render({ stats, theme: resolveTheme(), locale: 'en' });
+    expect(svg.match(/class="counter"/g)).toHaveLength(2);
+    expect(svg).not.toContain('--steps:0');
+    const frames = [...svg.matchAll(/<g aria-hidden="true">(.*?)<\/g>/g)];
+    const values = frames.map((frame) =>
+      [...frame[0].matchAll(/>([0-9,]+)<\/text>/g)].map((match) => match[1]),
+    );
+    expect(values[0]).toHaveLength(24);
+    expect(values[1]).toEqual(['0', '1', '2']);
+    expect(svg).toMatch(/<\/g><text[^>]*>1,234<\/text>/);
+    expect(svg).toMatch(/<\/g><text[^>]*>3<\/text>/);
+  });
+
+  it('pulses only the most recent active day, even if today is empty', () => {
+    const inactive = { date: '2026-12-02', count: 0, level: 'NONE' } as const;
+    const stats = { ...baseStats, recentDays: [...baseStats.recentDays, inactive] };
+    const theme = resolveTheme();
+    const svg = render({ stats, theme, locale: 'en' });
+    const active = svg.match(/<rect class="heat-cell"[^>]*data-latest[^>]*>/g);
+    expect(active).toHaveLength(1);
+    expect(active?.[0]).toContain('x="754" y="54"');
+    const empty = render({ stats: { ...stats, recentDays: [inactive] }, theme, locale: 'en' });
+    expect(empty).not.toContain('data-latest=""');
+  });
+
+  it('labels every segment, including the fifth language and Other', () => {
+    const languages = ['Jupyter Notebook', 'Swift', 'TypeScript', 'HTML', 'Python', 'Go'].map(
+      (name) => ({ name, bytes: 100, color: null }),
+    );
+    const svg = render({ stats: { ...baseStats, languages }, theme: resolveTheme(), locale: 'en' });
+    expect(svg).toContain('viewBox="0 0 800 200"');
+    expect(svg).toContain('Python 16.7%');
+    expect(svg).toContain('Other 16.7%');
+    expect(svg).not.toContain('Go 16.7%');
   });
 
   it('renders without crashing when there are no languages', () => {

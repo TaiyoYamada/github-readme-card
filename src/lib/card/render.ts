@@ -19,22 +19,40 @@ export interface RenderInput {
   readonly locale: Locale;
 }
 
-// CSS only: an SVG embedded via <img> never runs scripts.
-// `both` fill mode means that where animations don't run, the elements
-// just show in their final state.
-const ANIMATION_STYLE = [
-  '<style>',
-  '@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
-  '@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}',
-  '@keyframes fade{from{opacity:0}to{opacity:1}}',
-  '@keyframes breathe{0%,100%{opacity:1}50%{opacity:0.55}}',
-  '.metric{animation:rise 0.5s ease-out both}',
-  '.lang-bar{transform-box:fill-box;transform-origin:left;animation:grow 0.8s ease-out 0.2s both}',
-  '.heat-cell{animation:fade 0.2s ease-out both}',
-  '.glow{animation:breathe 6s ease-in-out infinite}',
-  '@media (prefers-reduced-motion:reduce){.metric,.lang-bar,.heat-cell,.glow{animation:none}}',
-  '</style>',
-].join('');
+// 動きの設定に対応しないビューアでも、静止画には確定値が残る。
+const ANIMATION_STYLE = `<style>
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes draw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) } }
+  @keyframes count { from { transform: translateY(var(--distance)) } to { transform: translateY(0) } }
+  @keyframes grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+  @keyframes wave {
+    0% { opacity: .08; transform: scale(.55) }
+    60% { opacity: 1; transform: scale(1.12) }
+    100% { opacity: 1; transform: scale(1) }
+  }
+  @keyframes pulse {
+    0%, 100% { stroke-opacity: 0; stroke-width: 0 }
+    50% { stroke-opacity: .9; stroke-width: 1.6 }
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0,0); opacity: 1 }
+    50% { transform: translate(-420px,24px); opacity: .65 }
+  }
+  .branch { stroke-dasharray: 1; animation: draw .65s ease-out both }
+  .metric { animation: rise .45s ease-out var(--delay) both }
+  .counter { animation: count 1.1s steps(var(--steps),end) var(--delay) both }
+  .lang-bar { transform-box: fill-box; transform-origin: left; animation: grow 1.2s cubic-bezier(.22,.75,.25,1) .5s both }
+  .heat-cell {
+    --wave: wave .38s ease-out var(--delay) both;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: var(--wave);
+  }
+  .heat-cell[data-latest] { animation: var(--wave), pulse 3s ease-in-out 2s infinite }
+  .glow { animation: drift 12s ease-in-out infinite }
+}
+</style>`;
 
 export function render({ stats, theme, locale }: RenderInput): string {
   const t = strings(locale);

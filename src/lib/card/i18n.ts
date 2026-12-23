@@ -42,6 +42,8 @@ export function strings(locale: Locale): Strings {
   return TABLE[locale];
 }
 
+const numberFormatter = new Intl.NumberFormat('en-US');
+
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat('en-US').format(value);
+  return numberFormatter.format(value);
 }

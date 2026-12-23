@@ -18,8 +18,8 @@ interface DisplaySegment {
 const FALLBACK_COLOR = '#9CA3AF';
 const OTHER_COLOR = '#4B5563';
 
-const BAR_Y = 136;
-const LEGEND_BASELINE = 158;
+const BAR_Y = 140;
+const LEGEND_BASELINE = 171;
 
 function buildSegments(
   languages: ReadonlyArray<LanguageStat>,
@@ -96,39 +96,33 @@ export function languageBar(
   // The animated group sits inside the clip so the rounded clip stays fixed while the bar grows.
   const segGroup = `<g clip-path="url(#${clipId})"><g class="lang-bar">${segs}</g></g>`;
 
-  // Legend: dot + name + % per segment, evenly spaced. Limited to first 4
-  // visible segments (including Other) so the row never wraps.
-  const legendCount = Math.min(segments.length, 4);
-  const legend = segments
-    .slice(0, legendCount)
-    .map((s, idx) => legendItem(theme, s, idx, legendCount, width, x))
+  // SVG では描画前に文字幅を測れないため、長い言語名に文字数に応じた幅を割り当てる。
+  const items = segments.map((segment) => {
+    const label = `${segment.name} ${segment.percent.toFixed(1)}%`;
+    return { label, color: segment.color, width: label.length * TYPO.legend * 0.56 };
+  });
+  const total = items.reduce((sum, item) => sum + item.width, 0);
+  const offset = LANGUAGE_DISPLAY.legendDot + 8;
+  const available = width - offset * items.length;
+  const gap = Math.max(12, (available - total) / items.length);
+  const scale = Math.min(1, (available - gap * items.length) / total);
+  let left = x;
+  const legend = items
+    .map((item) => {
+      const dotR = LANGUAGE_DISPLAY.legendDot / 2;
+      const dot = `<circle cx="${left + dotR}" cy="${LEGEND_BASELINE - 4}" r="${dotR}" fill="${escapeXml(item.color)}" />`;
+      const text = svgText(item.label, {
+        x: left + offset,
+        y: LEGEND_BASELINE,
+        fill: theme.text,
+        fontSize: TYPO.legend * scale,
+        fontFamily: TYPO.fontFamily,
+        fontWeight: 500,
+      });
+      left += offset + item.width * scale + gap;
+      return dot + text;
+    })
     .join('');
 
   return clip + track + segGroup + legend;
-}
-
-function legendItem(
-  theme: ResolvedTheme,
-  segment: DisplaySegment,
-  index: number,
-  total: number,
-  width: number,
-  startX: number,
-): string {
-  const slot = width / total;
-  const left = startX + slot * index;
-  const dotR = LANGUAGE_DISPLAY.legendDot / 2;
-  const dot = `<circle cx="${left + dotR}" cy="${LEGEND_BASELINE - 4}" r="${dotR}" fill="${escapeXml(
-    segment.color,
-  )}" />`;
-  const text = svgText(`${segment.name} ${segment.percent.toFixed(1)}%`, {
-    x: left + dotR * 2 + 8,
-    y: LEGEND_BASELINE,
-    fill: theme.text,
-    fontSize: TYPO.legend,
-    fontFamily: TYPO.fontFamily,
-    fontWeight: 500,
-    opacity: 0.85,
-  });
-  return dot + text;
 }

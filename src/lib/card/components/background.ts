@@ -27,9 +27,9 @@ export function backgroundDefs(theme: ResolvedTheme): string {
     `<stop offset="100%" stop-color="${bgTo}" />`,
     `</linearGradient>`,
 
-    `<radialGradient id="${GLOW_ID}" cx="0.85" cy="0.0" r="0.6">`,
+    `<radialGradient id="${GLOW_ID}" cx="50%" cy="50%" r="50%">`,
     `<stop offset="0%" stop-color="${accent}" stop-opacity="0.18" />`,
-    `<stop offset="60%" stop-color="${accent}" stop-opacity="0" />`,
+    `<stop offset="100%" stop-color="${accent}" stop-opacity="0" />`,
     `</radialGradient>`,
 
     `<pattern id="${DOTS_ID}" width="24" height="24" patternUnits="userSpaceOnUse">`,
@@ -61,8 +61,8 @@ export function backgroundLayers(theme: ResolvedTheme): string {
     `<rect x="0" y="0" width="${CARD.width}" height="${CARD.height}" rx="${r}" ry="${r}" fill="url(#${GRADIENT_ID})" />`,
     // Dot grid overlay
     `<rect x="0" y="0" width="${CARD.width}" height="${CARD.height}" rx="${r}" ry="${r}" fill="url(#${DOTS_ID})" />`,
-    // Top-right accent glow
-    `<rect x="0" y="0" width="${CARD.width}" height="${CARD.height}" rx="${r}" ry="${r}" fill="url(#${GLOW_ID})" class="glow" />`,
+    `<clipPath id="card-clip"><rect width="${CARD.width}" height="${CARD.height}" rx="${r}"/></clipPath>`,
+    `<g clip-path="url(#card-clip)"><ellipse cx="680" cy="0" rx="300" ry="100" fill="url(#${GLOW_ID})" class="glow"/></g>`,
     // Border
     borderRect,
   ].join('');
