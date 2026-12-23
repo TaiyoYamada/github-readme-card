@@ -44,7 +44,7 @@ interface ThemePreset {
 
 const h = (s: string): HexColor => unsafeHex(s);
 
-const PRESETS: Record<ThemeName, ThemePreset> = {
+export const PRESETS: Record<ThemeName, ThemePreset> = {
   midnight: {
     bgFrom: h('#0B0F1A'),
     bgTo: h('#0E1726'),
@@ -135,7 +135,7 @@ const PRESETS: Record<ThemeName, ThemePreset> = {
   },
 };
 
-const DEFAULT_RADIUS = 16;
+export const DEFAULT_RADIUS = 16;
 
 export interface ThemeOverrides {
   theme?: ThemeName;

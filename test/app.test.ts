@@ -7,6 +7,7 @@ vi.mock('@/lib/github', () => ({
 }));
 
 import { app } from '@/app';
+import { DEFAULT_THEME, PRESETS } from '@/lib/card/themes';
 import { GitHubError } from '@/lib/domain/errors';
 import type { Stats } from '@/lib/domain/stats';
 import { fetchStats } from '@/lib/github';
@@ -50,6 +51,15 @@ describe('GET /', () => {
     const body = await res.text();
     expect(body).toContain('<!DOCTYPE html>');
     expect(body).toContain('playground');
+  });
+
+  it('offers every card preset with the API default selected', async () => {
+    const body = await (await get('/')).text();
+    for (const name of Object.keys(PRESETS)) {
+      expect(body).toContain(`name="theme" value="${name}"`);
+    }
+    expect(body).toContain(`name="theme" value="${DEFAULT_THEME}" checked`);
+    expect(body.match(/name="theme"/g)).toHaveLength(Object.keys(PRESETS).length);
   });
 
   it('sets a moderate Cache-Control on the playground', async () => {
